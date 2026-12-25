@@ -124,9 +124,28 @@ async function serviceFor(id: number) {
   if (!s) throw new UserError(`Unknown service ${id}. Use ea_list_services.`);
   return s;
 }
+/** Blocked times (unavailabilities) of a provider that touch a date, as [startMin, endMin] in that day. */
+async function blockedOn(providerId: number, date: string): Promise<[number, number][]> {
+  let rows: any[] = [];
+  try { rows = await listAll("/unavailabilities", { from: date, till: date }); } catch { return []; }
+  const out: [number, number][] = [];
+  for (const u of rows) {
+    if (Number(u.providerId ?? u.id_users_provider) !== providerId || !u.start || !u.end) continue;
+    const sd = u.start.slice(0, 10), ed = u.end.slice(0, 10);
+    if (sd > date || ed < date) continue;
+    out.push([sd < date ? 0 : toMin(u.start.slice(11, 16)), ed > date ? 24 * 60 : toMin(u.end.slice(11, 16))]);
+  }
+  return out;
+}
 async function slots(providerId: number, serviceId: number, date: string): Promise<string[]> {
   const d = await api("GET", "/availabilities", undefined, { providerId, serviceId, date });
-  return Array.isArray(d) ? d : [];
+  const times: string[] = Array.isArray(d) ? d : [];
+  if (!times.length) return times;
+  // Some Easy!Appointments versions leave blocked times in the availability list: drop any slot that overlaps one.
+  const blocked = await blockedOn(providerId, date);
+  if (!blocked.length) return times;
+  const len = Number((await serviceFor(serviceId)).duration) || 30;
+  return times.filter((t) => { const s = toMin(t), e = s + len; return !blocked.some(([bs, be]) => s < be && e > bs); });
 }
 async function providersFor(serviceId: number, providerId?: number) {
   const { providers } = await catalog();
@@ -147,8 +166,16 @@ async function resolveCustomer(a: any) {
   }
   if (!a.last_name && !a.first_name) throw new UserError("Give customer_id, or the customer's name with an email or phone.");
   if (!a.email && !a.phone) throw new UserError("A new customer needs an email or a phone number.");
-  const c = await api("POST", "/customers", { firstName: a.first_name || "", lastName: a.last_name || a.first_name, email: a.email || "", phone: a.phone || "" });
-  return c.id;
+  try {
+    const c = await api("POST", "/customers", { firstName: a.first_name || "", lastName: a.last_name || a.first_name, email: a.email || "", phone: a.phone || "" });
+    return c.id;
+  } catch (e: any) {
+    if (/required fields/i.test(String(e?.message))) {
+      const missing = [!a.first_name && "first_name", !a.last_name && "last_name", !a.email && "email", !a.phone && "phone"].filter(Boolean).join(", ");
+      throw new UserError(`This Easy!Appointments requires more customer details to create a customer. Ask the user for: ${missing || "the missing fields"}, then try again.`);
+    }
+    throw e;
+  }
 }
 
 const range = { from: z.string().optional().describe("YYYY-MM-DD, default today"), to: z.string().optional().describe("YYYY-MM-DD, default from + 7 days") };
@@ -330,7 +357,8 @@ const tools = [
           Object.entries(by).map(async ([pid, list]) => {
             const sorted = list.sort((x, y) => x.start.localeCompare(y.start));
             const prov = providers.find((p) => p.id === Number(pid));
-            const gaps = freeGaps(date, prov?.settings?.workingPlan, sorted);
+            const blocked = (await blockedOn(Number(pid), date)).map(([bs, be]) => ({ start: `${date} ${toHHMM(bs)}`, end: `${date} ${toHHMM(Math.min(be, 1439))}` }));
+            const gaps = freeGaps(date, prov?.settings?.workingPlan, [...sorted, ...blocked]);
             return {
               provider: personName(providers.find((p) => p.id === Number(pid))),
               booked_hours: round2(sorted.reduce((s, x) => s + mins(x.start, x.end), 0) / 60),

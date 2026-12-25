@@ -1,6 +1,6 @@
 {
   "name": "easyappointments-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "MCP server for Easy!Appointments: services, providers, availability, booking, rescheduling, daily agenda and booking reports from Claude or any MCP client.",
   "main": "dist/index.js",
   "scripts": {
