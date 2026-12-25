@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "easyappointments-mcp",
   "display_name": "Easy!Appointments",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Services, providers, availability, bookings, daily agenda and booking reports from Easy!Appointments.",
   "long_description": "Run your booking calendar from Claude. Read tools are free; Pro tools (book, reschedule and cancel appointments, block time, next free slots, daily agenda, booking report) need an Operator Kits licence key.",
   "author": {

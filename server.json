@@ -7,12 +7,12 @@
     "url": "https://github.com/operatorkitshq/easyappointments-mcp",
     "source": "github"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/operatorkitshq/easyappointments-mcp/releases/download/v1.0.0/easyappointments-mcp.mcpb",
-      "fileSha256": "d2a06a6b88bbca08d3a7e40b913db82d3ed5d88cf420ba4b588362e4d69e55ae",
+      "identifier": "https://github.com/operatorkitshq/easyappointments-mcp/releases/download/v1.0.1/easyappointments-mcp.mcpb",
+      "fileSha256": "d057bad50654e3a251bb36ba743f1cdb6d64a94ca2f8e0f10e0e5d9a299c5613",
       "transport": {
         "type": "stdio"
       },
