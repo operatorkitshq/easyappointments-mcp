@@ -1,0 +1,81 @@
+{
+  "manifest_version": "0.3",
+  "name": "easyappointments-mcp",
+  "display_name": "Easy!Appointments",
+  "version": "1.0.0",
+  "description": "Services, providers, availability, bookings, daily agenda and booking reports from Easy!Appointments.",
+  "long_description": "Run your booking calendar from Claude. Read tools are free; Pro tools (book, reschedule and cancel appointments, block time, next free slots, daily agenda, booking report) need an Operator Kits licence key.",
+  "author": {
+    "name": "Operator Kits",
+    "url": "https://github.com/operatorkitshq"
+  },
+  "homepage": "https://github.com/operatorkitshq/easyappointments-mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/operatorkitshq/easyappointments-mcp"
+  },
+  "support": "https://github.com/operatorkitshq/easyappointments-mcp/issues",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "appointments",
+    "booking",
+    "scheduling",
+    "calendar",
+    "easyappointments"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "EASYAPPOINTMENTS_URL": "${user_config.url}",
+        "EASYAPPOINTMENTS_TOKEN": "${user_config.token}",
+        "OPERATORKITS_LICENSE_KEY": "${user_config.licence_key}",
+        "EASYAPPOINTMENTS_READ_ONLY": "${user_config.read_only}"
+      }
+    }
+  },
+  "user_config": {
+    "url": {
+      "type": "string",
+      "title": "Easy!Appointments URL",
+      "description": "Your booking site address, e.g. https://book.example.com",
+      "required": true
+    },
+    "token": {
+      "type": "string",
+      "title": "API token",
+      "description": "Settings > Integrations > API: API token",
+      "sensitive": true,
+      "required": true
+    },
+    "licence_key": {
+      "type": "string",
+      "title": "Pro licence key (optional)",
+      "description": "Unlocks Pro tools. Get one at https://buy.polar.sh/polar_cl_RsUFhrLGLaQDM9BsC9Kopiv2knjXEYrRRFxHX2xwrcf",
+      "sensitive": true,
+      "required": false
+    },
+    "read_only": {
+      "type": "boolean",
+      "title": "Read-only mode",
+      "description": "Hide every tool that changes data",
+      "default": false,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}
